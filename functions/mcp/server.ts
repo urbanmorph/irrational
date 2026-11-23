@@ -2,6 +2,12 @@
 // All logic is the tested handleMcp(); this is just the HTTP layer. Living here (instead of
 // an Astro SSR route) keeps the rest of the site pure-static.
 import { handleMcp, type JsonRpcRequest } from "../../src/mcp/handler";
+import { mcpCounters, record } from "../../src/mcp/metrics";
+
+// DB: the D1 database irrational-metrics (migrations/0001_metrics.sql). Without it, nothing is counted.
+interface Env {
+  DB?: D1Database;
+}
 
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -28,7 +34,11 @@ export const onRequestGet = () =>
     docs: "https://irrational.pages.dev/mcp",
   });
 
-export const onRequestPost: PagesFunction = async ({ request }) => {
+export const onRequestPost: PagesFunction<Env> = async ({
+  request,
+  env,
+  waitUntil,
+}) => {
   let body: unknown;
   try {
     body = await request.json();
@@ -41,6 +51,18 @@ export const onRequestPost: PagesFunction = async ({ request }) => {
       },
       400,
     );
+  }
+
+  // Counted after the response, never in its way: the mode, the client product and each tool
+  // (src/mcp/metrics.ts). A metrics error never changes or delays the answer.
+  if (env.DB) {
+    try {
+      const pairs = mcpCounters(body, request.headers.get("user-agent"));
+      if (pairs.length)
+        waitUntil(record(env.DB, new Date().toISOString().slice(0, 10), pairs));
+    } catch {
+      // metrics must never change a response
+    }
   }
 
   if (Array.isArray(body)) {
