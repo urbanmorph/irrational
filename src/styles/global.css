@@ -6,11 +6,15 @@
   --color-paper-2: #ebe4d7;
   --color-ink: #1a1a18;
   --color-ink-2: #242422;
-  --color-taupe: #8a7f73;
+  --color-taupe: #6c6359;
   --color-taupe-ink: #9c9086;
   --color-rule: #d9cfc0;
   --color-rule-ink: #3a332c;
   --color-vermilion: #e2452c;
+  /* Bright vermilion is too light for small text: use -deep for text and
+     button fills, -deeper for their hover. */
+  --color-vermilion-deep: #b83722;
+  --color-vermilion-deeper: #a5301d;
 
   --color-s1: #e2452c;
   --color-s2: #e8a13c;
@@ -73,6 +77,13 @@ h3 {
   letter-spacing: -0.01em;
   line-height: 1.05;
   margin: 0;
+  text-wrap: balance;
+}
+/* no one-word last lines */
+p,
+li,
+figcaption {
+  text-wrap: pretty;
 }
 a {
   color: inherit;
@@ -155,7 +166,7 @@ a {
 }
 .prose a:hover,
 .inline-link:hover {
-  color: var(--color-vermilion);
+  color: var(--color-vermilion-deep);
 }
 .prose code,
 .inline-code {

@@ -60,7 +60,7 @@ const step = (n: number, s: { title: string }) => `${n} · ${s.title}`;
         <div class="fam-grid">
           {
             families.map((fam) => (
-              <div class="fam-block" style={`--edge:${FAMILIES[fam].color}`}>
+              <div class="fam-block" style={`--edge:${FAMILIES[fam].color};--edge-text:${FAMILIES[fam].textColor}`}>
                 <p class="fam-name">{FAMILIES[fam].label}</p>
                 {BIASES.filter((b) => b.family === fam).map((b) => (
                   <label class="bias-row">
@@ -122,7 +122,7 @@ const step = (n: number, s: { title: string }) => `${n} · ${s.title}`;
     margin-top: 22px;
     font-family: var(--font-mono);
     font-size: 0.84rem;
-    background: var(--color-vermilion);
+    background: var(--color-vermilion-deep);
     color: #fff;
     border: 0;
     border-radius: 8px;
@@ -130,7 +130,7 @@ const step = (n: number, s: { title: string }) => `${n} · ${s.title}`;
     cursor: pointer;
   }
   .print-btn:hover {
-    background: #c5391f;
+    background: var(--color-vermilion-deeper);
   }
 
   /* ── The printable sheet ──────────────────────────────────────────────────── */
@@ -246,10 +246,10 @@ const step = (n: number, s: { title: string }) => `${n} · ${s.title}`;
   }
   .fam-name {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--edge);
+    color: var(--edge-text);
     font-weight: 600;
     margin: 0 0 6px;
   }
@@ -289,7 +289,7 @@ const step = (n: number, s: { title: string }) => `${n} · ${s.title}`;
     flex-wrap: wrap;
     padding-top: 16px;
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     color: var(--color-taupe);
   }
 

@@ -1,16 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { readFileSync } from "node:fs";
-
-const src = (p: string) =>
-  readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
-
-// Body of the first CSS rule whose selector list is exactly `selector`.
-function rule(css: string, selector: string) {
-  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const m = css.match(new RegExp(`(?:^|[}\\s])${esc}\\s*\\{([^}]*)\\}`));
-  if (!m) throw new Error(`no rule for ${selector}`);
-  return m[1];
-}
+import { rule, src } from "../testing/css";
 
 const layout = src("layouts/Layout.astro");
 const globalCss = src("styles/global.css");
