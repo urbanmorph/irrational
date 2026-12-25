@@ -1,10 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import BiasCard from '../components/BiasCard.astro';
 import { BIASES, FAMILIES, type Family } from '../data/biases';
 
 const families = Object.keys(FAMILIES) as Family[];
-const indexed = BIASES.map((bias, i) => ({ bias, i }));
 
 // AEO/SEO: expose the catalogue as a structured glossary so search and AI answer engines
 // can cite individual biases with their definitions and sources.
@@ -28,120 +26,179 @@ const glossarySchema = {
 ---
 
 <Layout
-  title="The Field Guide · Irrational"
-  description="A specimen catalogue of 22 cognitive biases, grouped by Buster Benson's four problems the brain solves, each with the question that breaks its spell, and a verified citation."
+  title="Field guide to 22 biases · Irrational"
+  description="22 cognitive biases, each with the question that catches it, what happens, an example, what to do about it, and its source."
 >
   <script type="application/ld+json" set:html={JSON.stringify(glossarySchema)} />
 
-  <section class="fg-head">
+  <section class="page-head">
     <div class="wrap">
-      <p class="label">The Field Guide</p>
-      <h1>Twenty-two biases,<br />four problems the brain solves.</h1>
+      <h1>Find the question you don’t want to answer</h1>
       <p class="lede">
-        A specimen catalogue: each entry tied to the exact moment it distorts a decision, the question that
-        breaks its spell, and a verified citation. Tap any card to open it.
+        Read down the questions with your decision in mind. When one makes you uncomfortable, open it.
       </p>
+      <!-- Shown by the script: without it the buttons would do nothing. -->
+      <div class="filters" role="group" aria-label="Show a group" hidden>
+        <button type="button" data-filter="" aria-pressed="true">All {BIASES.length}</button>
+        {
+          families.map((fam) => (
+            <button type="button" data-filter={fam} aria-pressed="false" style={`--hl:${FAMILIES[fam].color}`}>
+              {FAMILIES[fam].label}
+            </button>
+          ))
+        }
+      </div>
     </div>
   </section>
 
-  {
-    families.map((fam) => {
-      const meta = FAMILIES[fam];
-      const items = indexed.filter(({ bias }) => bias.family === fam);
-      return (
-        <section class="plate">
-          <div class="wrap">
-            <div class="plate-head" style={`--edge:${meta.color}`}>
-              <span class="dot" />
-              <h2>{meta.label}</h2>
-              <p class="blurb">{meta.blurb}</p>
+  <section class="list" aria-label="Biases">
+    {
+      BIASES.map((b) => (
+        <details id={b.id} data-family={b.family} style={`--hl:${FAMILIES[b.family].color}`}>
+          <summary class="wrap">
+            <span class="ask">{b.ask}</span>
+            <span class="name">
+              <span class="hl">{b.name}</span>
+            </span>
+          </summary>
+          <div class="wrap body">
+            <div>
+              <h2>What happens</h2>
+              <p>{b.definition}</p>
             </div>
-            <div class="cards">
-              {items.map(({ bias, i }) => (
-                <BiasCard bias={bias} index={i} />
-              ))}
+            <div>
+              <h2>For example</h2>
+              <p>{b.example}</p>
+            </div>
+            <div>
+              <h2>What to do</h2>
+              <p>{b.counter}</p>
+              <p class="source">
+                Source: {b.sourceUrl ? <a href={b.sourceUrl}>{b.source}</a> : b.source}
+              </p>
             </div>
           </div>
-        </section>
-      );
-    })
-  }
-
-  <section class="cta">
-    <div class="wrap">
-      <hr class="spectrum-rule" />
-      <p>
-        See the engine put these to work, <a href="/#engine">a worked audit →</a> · wire it into your own agent
-        via <a href="/mcp">MCP →</a> · or run it on paper with the <a href="/checklist">printable audit →</a>
-      </p>
-    </div>
+        </details>
+      ))
+    }
   </section>
 </Layout>
 
+<script>
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+  const entries = document.querySelectorAll<HTMLDetailsElement>('details[data-family]');
+
+  const show = (family: string) => {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === family)));
+    entries.forEach((e) => (e.hidden = family !== '' && e.dataset.family !== family));
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.filter ?? '')));
+  filters.hidden = false;
+
+  // A link to /biases#anchoring opens that entry.
+  const openLinked = () => {
+    const entry = document.getElementById(location.hash.slice(1));
+    if (!(entry instanceof HTMLDetailsElement)) return;
+    show('');
+    entry.open = true;
+    entry.scrollIntoView();
+  };
+  window.addEventListener('hashchange', openLinked);
+  openLinked();
+</script>
+
 <style>
-  .fg-head {
-    padding: 64px 0 8px;
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
   }
-  .fg-head h1 {
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-    margin-top: 12px;
-    line-height: 1.02;
+  .filters[hidden],
+  details[hidden] {
+    display: none;
   }
-  .lede {
-    margin-top: 16px;
-    max-width: 54ch;
-    color: #4a423b;
+  .filters button {
+    min-height: 44px;
+    padding: 6px 16px;
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background: var(--hl, var(--color-paper));
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
   }
-  .plate {
-    padding: 34px 0 6px;
+  .filters button[aria-pressed='true'] {
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
-  .plate-head {
-    border-top: 1px solid var(--color-rule);
-    padding-top: 20px;
+  .list {
+    margin-top: 28px;
+  }
+  details {
+    border-top: 2px solid var(--color-ink);
+  }
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 32px;
+    padding-block: 20px;
+    list-style: none;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover .ask {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  summary:focus-visible {
+    outline-offset: -5px;
+  }
+  .ask {
+    flex: 2.4 1 320px;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.3125rem, 2.1vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-wrap: pretty;
+  }
+  .name {
+    flex: 1 1 220px;
+    min-width: 0;
+    font-weight: 600;
+  }
+  details[open] {
+    background: var(--hl);
+  }
+  details[open] .hl {
+    background: var(--color-paper);
+  }
+  .body {
     display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 13px;
-    row-gap: 3px;
-    align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    gap: 24px 48px;
+    padding-block: 4px 36px;
   }
-  .plate-head .dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--edge);
-    grid-row: 1 / 3;
-    align-self: start;
-    margin-top: 8px;
+  .body h2 {
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.5;
   }
-  .plate-head h2 {
-    font-size: 1.6rem;
+  .body p {
+    max-width: 52ch;
+    margin: 4px 0 0;
   }
-  .plate-head .blurb {
-    grid-column: 2;
-    margin: 0;
-    color: var(--color-taupe);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-  }
-  .cards {
-    margin-top: 10px;
-  }
-  .cta {
-    padding: 24px 0 8px;
-  }
-  .cta p {
-    margin-top: 20px;
-    font-family: var(--font-mono);
-    font-size: 0.84rem;
-    color: var(--color-taupe);
-    line-height: 1.7;
-  }
-  .cta a {
-    color: var(--color-ink);
-    border-bottom: 1px solid var(--color-rule);
-    text-decoration: none;
-  }
-  .cta a:hover {
-    color: var(--color-vermilion-deep);
+  .body .source {
+    margin-top: 16px;
+    font-size: 0.9375rem;
   }
 </style>

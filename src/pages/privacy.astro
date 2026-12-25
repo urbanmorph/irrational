@@ -20,7 +20,6 @@ const how = [
 >
   <section class="page-head">
     <div class="wrap">
-      <p class="label">Privacy</p>
       <h1>We run no model.<br />We store nothing.</h1>
       <p class="lede">
         Most "AI decision coaches" keep your decisions on their servers and email you about them. Irrational is
@@ -66,7 +65,7 @@ const how = [
   }
   .col h2 {
     font-family: var(--font-display);
-    font-size: 1.3rem;
+    font-size: 1.5rem;
     margin: 0 0 14px;
   }
   .ticks {
@@ -85,16 +84,14 @@ const how = [
     content: '✓';
     position: absolute;
     left: 0;
-    color: var(--color-fam-meaning);
+    font-weight: 600;
     font-family: var(--font-mono);
   }
   .ticks.no li::before {
     content: '✕';
-    color: var(--color-vermilion-deep);
   }
   .fine {
     margin-top: 8px;
-    color: #4a423b;
   }
   @media (max-width: 640px) {
     .two-col {

@@ -17,7 +17,6 @@ const canon = [
 >
   <section class="page-head">
     <div class="wrap">
-      <p class="label">Sources</p>
       <h1>Every claim, cited.</h1>
       <p class="lede">
         Each of the 22 biases is grounded in its primary source, verified against the original journals,
@@ -35,9 +34,8 @@ const canon = [
     {
       families.map((fam) => (
         <div class="fam-group">
-          <h2 class="grp" style={`--edge:${FAMILIES[fam].color}`}>
-            <span class="dot" />
-            {FAMILIES[fam].label}
+          <h2 class="grp" style={`--hl:${FAMILIES[fam].color}`}>
+            <span class="hl">{FAMILIES[fam].label}</span>
           </h2>
           <ul class="biblist">
             {BIASES.filter((b) => b.family === fam).map((b) => (
@@ -66,17 +64,8 @@ const canon = [
   }
   .grp {
     font-family: var(--font-display);
-    font-size: 1.35rem;
-    margin: 36px 0 12px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  .grp .dot {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--edge);
+    font-size: 1.5rem;
+    margin: 44px 0 12px;
   }
   .biblist {
     list-style: none;
@@ -88,7 +77,7 @@ const canon = [
     border-top: 1px solid var(--color-rule);
     font-size: 0.96rem;
     line-height: 1.5;
-    color: #4a423b;
+    color: var(--color-ink);
   }
   .bname {
     font-family: var(--font-display);
@@ -96,11 +85,6 @@ const canon = [
     color: var(--color-ink);
   }
   .biblist a {
-    color: #4a423b;
-    border-bottom: 1px solid var(--color-rule);
-    text-decoration: none;
-  }
-  .biblist a:hover {
-    color: var(--color-vermilion-deep);
+    color: var(--color-ink);
   }
 </style>

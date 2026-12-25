@@ -4,16 +4,15 @@ import { FAMILIES } from "../data/biases";
 import { rule, src } from "../testing/css";
 
 const globalCss = src("styles/global.css");
-const card = src("components/AuditCard.astro");
-const biasCard = src("components/BiasCard.astro");
-const home = src("pages/index.astro");
-const checklist = src("pages/checklist.astro");
 
-const styled = ["components", "layouts", "pages"].flatMap((dir) =>
-  readdirSync(new URL(`../${dir}`, import.meta.url))
-    .filter((f) => f.endsWith(".astro"))
-    .map((f) => `${dir}/${f}`),
-);
+const styled = [
+  "styles/global.css",
+  ...["components", "layouts", "pages"].flatMap((dir) =>
+    readdirSync(new URL(`../${dir}`, import.meta.url))
+      .filter((f) => f.endsWith(".astro"))
+      .map((f) => `${dir}/${f}`),
+  ),
+];
 
 const token = (name: string) => {
   const m = globalCss.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`));
@@ -33,79 +32,43 @@ const contrast = (a: string, b: string) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-const rem = (css: string, selector: string) =>
-  Number(rule(css, selector).match(/font-size:\s*([\d.]+)rem/)?.[1]);
-
 describe("text contrast meets WCAG AA (4.5:1)", () => {
-  const CHIP = "#fcecea"; // the confidence chip's tint over white
-  const surfaces = ["#ffffff", token("paper"), token("paper-2"), CHIP];
-
-  it.each(["taupe", "vermilion-deep", "vermilion-deeper"])(
-    "--color-%s reads on every light surface",
-    (name) => {
-      for (const bg of surfaces)
-        expect(contrast(token(name), bg), bg).toBeGreaterThanOrEqual(4.5);
-    },
-  );
-
-  it.each(Object.entries(FAMILIES))(
-    "the %s family name reads on every light surface",
-    (_, family) => {
-      for (const bg of surfaces)
-        expect(contrast(family.textColor, bg), bg).toBeGreaterThanOrEqual(4.5);
-    },
-  );
-
-  it("family names use the text shade, not the bright edge", () => {
-    expect(rule(biasCard, ".fam")).toContain("color: var(--edge-text)");
-    expect(rule(checklist, ".fam-name")).toContain("color: var(--edge-text)");
-  });
-
-  it.each(["styles/global.css", ...styled])(
-    "%s keeps the bright vermilion off text and button fills",
-    (file) => {
-      expect(src(file)).not.toMatch(
-        /(?<![-\w])(color|background):\s*var\(--color-vermilion\)/,
+  it.each(["paper", "paper-2"])("ink and muted text read on %s", (bg) => {
+    for (const text of ["ink", "muted"])
+      expect(contrast(token(text), token(bg)), text).toBeGreaterThanOrEqual(
+        4.5,
       );
+  });
+  it("soft text reads on ink", () => {
+    expect(contrast(token("on-ink"), token("ink"))).toBeGreaterThanOrEqual(4.5);
+  });
+  it.each(Object.entries(FAMILIES))(
+    "%s: ink reads on the highlighter, and the highlighter reads on ink",
+    (_, family) => {
+      expect(contrast(token("ink"), family.color)).toBeGreaterThanOrEqual(4.5);
     },
   );
-});
-
-describe("text sizes", () => {
-  it("the readout's structural labels are at least 12px", () => {
-    expect(rem(card, ".k")).toBeGreaterThanOrEqual(0.75);
-    expect(rem(card, ".sk")).toBeGreaterThanOrEqual(0.75);
-  });
-  it.each([".no", ".fam", ".ask-label", ".row b", ".src"])(
-    "the bias card's %s label is at least 12px",
-    (selector) => {
-      expect(rem(biasCard, selector)).toBeGreaterThanOrEqual(0.75);
-    },
-  );
-  it("the checklist's family names are at least 12px", () => {
-    expect(rem(checklist, ".fam-name")).toBeGreaterThanOrEqual(0.75);
-  });
-  it("the checklist's footer is at least 12px", () => {
-    expect(rem(checklist, ".sheet-foot")).toBeGreaterThanOrEqual(0.75);
-  });
-  it("the privacy promise under the forge is at least 13px", () => {
-    expect(rem(home, ".forge-note")).toBeGreaterThanOrEqual(0.8125);
+  it.each(styled)("%s never sets highlighter text on a light page", (file) => {
+    // The one place a highlighter colours text is the picked line, on ink.
+    const css = src(file).replace(/\.mark\[aria-current[^}]*\}/g, "");
+    expect(css).not.toMatch(/(?<![-\w])color:\s*var\(--hl\)/);
   });
 });
 
-describe("line length and wrapping", () => {
-  it.each([".system", ".bli", ".rbody"])(
-    "readout prose %s has a capped measure",
-    (selector) => {
-      expect(rule(card, selector)).toMatch(/max-width:\s*\d+ch/);
-    },
-  );
+describe("text size and wrapping", () => {
+  it.each(styled)("%s has no text under 13px", (file) => {
+    const sizes = [...src(file).matchAll(/font-size:\s*([\d.]+)rem/g)];
+    for (const [, size] of sizes)
+      expect(Number(size)).toBeGreaterThanOrEqual(0.8125);
+  });
   it("headings balance and prose avoids one-word last lines", () => {
-    expect(globalCss).toMatch(/h1,\s*h2,\s*h3\s*\{[^}]*text-wrap:\s*balance/);
-    expect(globalCss).toMatch(
-      /p,\s*li,\s*figcaption\s*\{[^}]*text-wrap:\s*pretty/,
-    );
-    // The audit's bullets are divs, so the global rule misses them.
-    expect(rule(card, ".bli")).toMatch(/text-wrap:\s*pretty/);
+    expect(rule(globalCss, "h3")).toMatch(/text-wrap:\s*balance/);
+    expect(rule(globalCss, "figcaption")).toMatch(/text-wrap:\s*pretty/);
+  });
+});
+
+describe("the design's plain voice", () => {
+  it.each(styled)("%s uses no small-capital labels", (file) => {
+    expect(src(file)).not.toMatch(/text-transform:\s*uppercase/);
   });
 });

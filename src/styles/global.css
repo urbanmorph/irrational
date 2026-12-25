@@ -1,41 +1,28 @@
 @import "tailwindcss";
 
-/* ── Design tokens (from supporting-docs/design-language.md) ───────────────── */
+/* ── Design tokens ─────────────────────────────────────────────────────────────
+   White, ink, and four highlighters (one per bias family, in data/biases.ts).
+   A highlighter is always a background with ink text on it. */
 @theme {
-  --color-paper: #f4efe6;
-  --color-paper-2: #ebe4d7;
-  --color-ink: #1a1a18;
-  --color-ink-2: #242422;
-  --color-taupe: #6c6359;
-  --color-taupe-ink: #9c9086;
-  --color-rule: #d9cfc0;
-  --color-rule-ink: #3a332c;
-  --color-vermilion: #e2452c;
-  /* Bright vermilion is too light for small text: use -deep for text and
-     button fills, -deeper for their hover. */
-  --color-vermilion-deep: #b83722;
-  --color-vermilion-deeper: #a5301d;
+  --color-paper: #ffffff;
+  --color-paper-2: #f1eff5;
+  --color-ink: #15131a;
+  --color-muted: #5a5663;
+  --color-on-ink: #d9d5e2;
+  --color-rule: #d9d5e2;
 
-  --color-s1: #e2452c;
-  --color-s2: #e8a13c;
-  --color-s3: #e9d24a;
-  --color-s4: #5bbf7a;
-  --color-s5: #4aa6e0;
-  --color-s6: #8a6fd0;
-
-  --color-fam-tmi: #4aa6e0;
-  --color-fam-meaning: #5bbf7a;
-  --color-fam-act: #e2452c;
-  --color-fam-remember: #8a6fd0;
-
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Newsreader", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-body: "Funnel Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 /* ── Base ──────────────────────────────────────────────────────────────────── */
 :root {
   color-scheme: light;
+  /* Page gutter. On very wide screens it grows, so content stays within 1440px
+     while bands of colour still reach the edges. */
+  --gutter: max(16px, 4vw);
+  --edge: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter)));
 }
 * {
   box-sizing: border-box;
@@ -49,37 +36,20 @@ body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-body);
-  font-size: 18px;
-  line-height: 1.62;
+  font-size: 17px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-/* paper grain */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.16;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
-}
-.above {
-  position: relative;
-  z-index: 2;
-}
-
 h1,
 h2,
 h3 {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.05;
   margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
   text-wrap: balance;
 }
-/* no one-word last lines */
 p,
 li,
 figcaption {
@@ -87,94 +57,102 @@ figcaption {
 }
 a {
   color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
 /* ── Reusable ──────────────────────────────────────────────────────────────── */
 /* Page gutter; grows to clear a notch or rounded corner (viewport-fit=cover). */
 .wrap {
-  --gutter: 32px;
-  max-width: 1140px;
-  margin: 0 auto;
-  padding-inline: max(var(--gutter), env(safe-area-inset-left))
-    max(var(--gutter), env(safe-area-inset-right));
+  padding-inline: max(var(--edge), env(safe-area-inset-left))
+    max(var(--edge), env(safe-area-inset-right));
 }
-@media (max-width: 480px) {
-  .wrap {
-    --gutter: 20px;
-  }
+/* A link or button people tap on its own, not inside a sentence. */
+.tap {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
-.mono {
-  font-family: var(--font-mono);
+.btn {
+  min-height: 52px;
+  padding: 0 26px;
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
 }
-.label {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--color-taupe);
+.btn:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
-.spectrum-rule {
-  height: 2px;
-  border: 0;
+/* Text run over with a highlighter; the family colour comes in as --hl. */
+.hl {
+  padding: 0.1em 0.4em;
+  border-radius: 0.12em 0.3em 0.16em 0.26em;
+  background: var(--hl);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.code {
   margin: 0;
-  background: linear-gradient(
-    90deg,
-    var(--color-s1),
-    var(--color-s2),
-    var(--color-s3),
-    var(--color-s4),
-    var(--color-s5),
-    var(--color-s6)
-  );
+  padding: 18px 20px;
+  border-radius: 4px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* shared page scaffolding */
 .page-head {
-  padding: 64px 0 10px;
+  padding: clamp(28px, 4vw, 56px) 0 12px;
 }
 .page-head h1 {
-  font-size: clamp(2.1rem, 5vw, 3.3rem);
-  margin-top: 12px;
-  line-height: 1.04;
+  max-width: 18ch;
+  font-size: clamp(2.5rem, 5.6vw, 4.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 .lede {
-  margin-top: 16px;
   max-width: 56ch;
-  color: #4a423b;
-  font-size: 1.14rem;
-  line-height: 1.55;
-}
-.lede em {
-  font-style: italic;
+  margin: 20px 0 0;
+  font-size: 1.1875rem;
 }
 .prose {
-  max-width: 65ch;
   padding-bottom: 10px;
+}
+.prose > * {
+  max-width: 65ch;
 }
 .prose p {
   margin: 0 0 18px;
 }
 .prose h2 {
-  font-size: 1.45rem;
-  margin: 38px 0 12px;
-}
-.prose a,
-.inline-link {
-  color: var(--color-ink);
-  border-bottom: 1px solid var(--color-rule);
-  text-decoration: none;
-}
-.prose a:hover,
-.inline-link:hover {
-  color: var(--color-vermilion-deep);
+  margin: 44px 0 12px;
+  font-size: 1.75rem;
 }
 .prose code,
 .inline-code {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  background: var(--color-paper-2);
   padding: 1px 5px;
   border-radius: 4px;
+  background: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {

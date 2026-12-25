@@ -31,36 +31,30 @@ export interface Bias {
 export interface FamilyMeta {
   label: string;
   blurb: string;
-  /** spectrum colour from the design language */
+  /** highlighter colour: a background for ink text, never a text colour on white */
   color: string;
-  /** darker shade of `color`, for small text on light surfaces (WCAG AA) */
-  textColor: string;
 }
 
 export const FAMILIES = {
   "too-much-information": {
     label: "Too much information",
     blurb: "We filter aggressively, and filter wrong.",
-    color: "#4AA6E0",
-    textColor: "#1D6796",
+    color: "#7cd4ff",
   },
   "not-enough-meaning": {
     label: "Not enough meaning",
     blurb: "We fill the gaps with tidy stories.",
-    color: "#5BBF7A",
-    textColor: "#276E40",
+    color: "#8deb9a",
   },
   "need-to-act-fast": {
     label: "Need to act fast",
     blurb: "We favour speed, decisiveness, and commitment.",
-    color: "#E2452C",
-    textColor: "#B83722",
+    color: "#ff9a85",
   },
   "what-we-remember": {
     label: "What we remember & how we judge what happened",
     blurb: "Memory edits itself: and we misread our own track record.",
-    color: "#8A6FD0",
-    textColor: "#6A4FB5",
+    color: "#cdb5ff",
   },
 } satisfies Record<Family, FamilyMeta>;
 

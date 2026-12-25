@@ -11,8 +11,8 @@ interface Props {
 }
 
 const {
-  title = 'Irrational: a field guide to the mistakes your mind makes',
-  description = 'An open, adversarial behavioural-bias engine. Browse 22 biases and audit your decisions through your own AI or via MCP. We run no model and store nothing.',
+  title = 'Irrational: make your AI argue with your decision',
+  description = 'Check a decision for the mistakes minds make. Irrational points at the exact words where each bias shows up. It works with your own AI or over MCP. We run no AI and store nothing.',
   noindex = false,
 } = Astro.props;
 
@@ -48,19 +48,19 @@ const ogImage = new URL('/og.png', Astro.site).href;
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#1a1a18" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#e2452c" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@500;700&family=Funnel+Sans:ital,wght@0,400;0,600;1,400&display=swap"
       rel="stylesheet"
       crossorigin
     />
   </head>
   <body>
     <Nav />
-    <main class="above"><slot /></main>
+    <main><slot /></main>
     <Footer />
     {
       import.meta.env.PROD && (
