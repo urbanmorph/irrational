@@ -83,10 +83,10 @@ const { ex, active = false } = Astro.props;
   }
   .k {
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
-    color: var(--color-vermilion);
+    color: var(--color-vermilion-deep);
   }
   .k-muted {
     color: var(--color-taupe);
@@ -103,7 +103,7 @@ const { ex, active = false } = Astro.props;
     font-family: var(--font-mono);
     font-size: 0.72rem;
     background: rgba(226, 69, 44, 0.1);
-    color: var(--color-vermilion);
+    color: var(--color-vermilion-deep);
     border: 1px solid rgba(226, 69, 44, 0.32);
     border-radius: 5px;
     padding: 4px 9px;
@@ -111,19 +111,22 @@ const { ex, active = false } = Astro.props;
   }
   .sk {
     font-family: var(--font-mono);
-    font-size: 0.64rem;
+    font-size: 0.75rem;
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--color-taupe);
     margin: 26px 0 12px;
   }
   .system {
+    max-width: 68ch;
     margin: 0 0 16px;
     color: var(--color-ink);
     font-size: 1.05rem;
     line-height: 1.5;
   }
   .bli {
+    max-width: 68ch;
+    text-wrap: pretty;
     display: flex;
     gap: 11px;
     align-items: baseline;
@@ -162,7 +165,7 @@ const { ex, active = false } = Astro.props;
     content: '›';
     position: absolute;
     left: 0;
-    color: var(--color-vermilion);
+    color: var(--color-vermilion-deep);
   }
   .recal {
     margin-top: 24px;
@@ -170,6 +173,7 @@ const { ex, active = false } = Astro.props;
     border-top: 1px solid var(--color-rule);
   }
   .rbody {
+    max-width: 68ch;
     color: #4a423b;
     margin: 8px 0 0;
     line-height: 1.55;

@@ -33,8 +33,8 @@
   }
   .install-btn:hover,
   .install-btn:focus-visible {
-    color: var(--color-vermilion);
-    border-color: var(--color-vermilion);
+    color: var(--color-vermilion-deep);
+    border-color: var(--color-vermilion-deep);
   }
 
   /* The iOS guide dialog is created at runtime, so its rules are global.
@@ -72,7 +72,7 @@
   :global(.install-guide button) {
     font-family: var(--font-mono);
     font-size: 0.82rem;
-    background: var(--color-vermilion);
+    background: var(--color-vermilion-deep);
     color: #fff;
     border: 0;
     border-radius: 8px;
@@ -80,6 +80,6 @@
     cursor: pointer;
   }
   :global(.install-guide button:hover) {
-    background: #c5391f;
+    background: var(--color-vermilion-deeper);
   }
 </style>
