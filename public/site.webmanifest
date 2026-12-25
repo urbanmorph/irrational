@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Irrational",
   "short_name": "Irrational",
-  "description": "An open, adversarial behavioural-bias engine. Browse 22 biases; audit your decisions via your own AI or MCP.",
+  "description": "Check a decision for the mistakes minds make, with your own AI or over MCP. Includes a field guide to 22 biases.",
   "lang": "en",
   "icons": [
     { "src": "/favicon-192.png", "sizes": "192x192", "type": "image/png" },
@@ -27,11 +27,11 @@
       "sizes": "1280x800",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "Irrational home page: the bias field guide and decision audit"
+      "label": "Irrational home page: a decision with its biases highlighted"
     }
   ],
-  "theme_color": "#1a1a18",
-  "background_color": "#f4efe6",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
   "display": "standalone",
   "scope": "/",
   "start_url": "/"

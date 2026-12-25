@@ -19,25 +19,19 @@ const json = `{
 >
   <section class="page-head">
     <div class="wrap">
-      <p class="label">The Engine · MCP</p>
-      <h1>Wire the bias engine into your agent.</h1>
+      <h1>Let your AI check itself</h1>
       <p class="lede">
-        Irrational is an open, <em>stateless</em> MCP server. It runs no model; it returns the adversarial
-        framework, the 22-bias catalogue, and the procedure as a directive <em>your</em> agent's own model
-        executes. No keys, nothing about you stored.
+        Connect Irrational once, and your AI can check its own advice before it gives it to you. Irrational runs no
+        AI. It sends your AI the rules for arguing, the 22 biases and the steps to follow, and your AI does the
+        thinking. You need no key.
       </p>
     </div>
   </section>
 
   <section class="wrap mcp-body">
-    <a
-      class="registry-note"
-      href="https://registry.modelcontextprotocol.io/v0/servers?search=irrational"
-      target="_blank"
-      rel="noopener"
-    >
-      <span class="dot"></span> Listed on the official MCP Registry as <code>io.github.urbanmorph/irrational</code> ↗
-    </a>
+    <p class="pp">
+      Listed on the <a href="https://registry.modelcontextprotocol.io/v0/servers?search=irrational">official MCP Registry</a> as <code class="inline-code">io.github.urbanmorph/irrational</code>.
+    </p>
 
     <h2>Endpoint</h2>
     <pre class="code"><code>{endpoint}</code></pre>
@@ -96,55 +90,16 @@ const json = `{
 </Layout>
 
 <style>
-  .registry-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--color-ink);
-    text-decoration: none;
-    background: #fff;
-    border: 1px solid var(--color-rule);
-    border-radius: 8px;
-    padding: 9px 14px;
-    margin-bottom: 6px;
-  }
-  .registry-note:hover {
-    border-color: var(--color-fam-meaning);
-  }
-  .registry-note .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--color-fam-meaning);
-    flex: none;
-  }
-  .registry-note code {
-    font-size: 0.86em;
-    background: var(--color-paper-2);
-    padding: 1px 5px;
-    border-radius: 4px;
-  }
   .mcp-body {
-    max-width: 760px;
     padding-bottom: 16px;
+  }
+  .mcp-body > * {
+    max-width: 700px;
   }
   .mcp-body h2 {
     font-family: var(--font-display);
-    font-size: 1.3rem;
+    font-size: 1.5rem;
     margin: 34px 0 12px;
-  }
-  .code {
-    background: var(--color-ink);
-    color: #e6ded3;
-    border-radius: 8px;
-    padding: 15px 18px;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    line-height: 1.5;
-    overflow-x: auto;
-    margin: 0;
   }
   .tools {
     display: flex;
@@ -152,21 +107,19 @@ const json = `{
     gap: 12px;
   }
   .tool {
-    border: 1px solid var(--color-rule);
-    border-radius: 8px;
-    padding: 14px 16px;
-    background: #fff;
+    border-top: 2px solid var(--color-ink);
+    padding: 14px 0;
   }
   .tname {
+    overflow-wrap: anywhere;
     font-family: var(--font-mono);
-    font-size: 0.86rem;
-    color: var(--color-vermilion-deep);
-    font-weight: 500;
+    font-size: 0.9375rem;
+    font-weight: 600;
   }
   .tdesc {
     margin-top: 5px;
     font-size: 0.96rem;
-    color: #4a423b;
+    color: var(--color-muted);
   }
   .pp {
     max-width: 65ch;

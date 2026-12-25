@@ -1,203 +1,158 @@
-// Pre-generated worked audits, rendered statically (no model at runtime). Powers the
-// home scenario-swap. Source: supporting-docs/worked-examples.md. The composed format:
-// system read · biases (with evidence) · outside view · premortem · questions · recalibration.
+// Three worked audits for the home page, written ahead of time (no model at runtime).
+// Source: supporting-docs/worked-examples.md.
 
-import type { Family } from "./biases";
+import type { Bias } from "./biases";
 
-export interface ExampleBias {
-  name: string;
-  family: Family;
-  evidence: string;
+/** Words in the decision where a bias shows up, and the argument against them. */
+export interface Mark {
+  text: string;
+  bias: Bias["id"];
+  why: string;
+  ask: string;
 }
 
 export interface WorkedExample {
   id: string;
-  chip: string;
-  title: string;
-  mode: "forward" | "retrospective";
-  input: { judgment: string; reasoning: string };
+  /** what the tab says */
+  label: string;
+  /** the decision in the person's own words: plain text and marked lines, in order */
+  said: (string | Mark)[];
   call: string;
-  confidence: string;
-  topBias: string;
-  system: string;
-  biases: ExampleBias[];
-  outsideView: string;
-  premortem: string;
-  questions: string[];
-  recalibration: string;
-  confidenceLine: string;
+  sure: string;
+  usual: string;
+  fails: string;
+  better: string;
 }
+
+export const isMark = (part: string | Mark): part is Mark =>
+  typeof part !== "string";
 
 export const EXAMPLES: WorkedExample[] = [
   {
-    id: "rewrite",
-    chip: "Rewrite the legacy system",
-    title: "Rewrite the 6-year-old backend from scratch",
-    mode: "forward",
-    input: {
-      judgment:
-        "We should rewrite our 6-year-old backend from scratch this year.",
-      reasoning:
-        "The codebase is a mess and the team hates it. We've spent two months on a proof-of-concept that went well, so I'm confident we can finish in six months. Stripe and others did big rewrites and won. The old thing is beyond saving.",
-    },
-    call: "Don't greenlight the big-bang rewrite. Carve off the worst module first (strangler-fig), behind the current interface, with a hard 3-month checkpoint.",
-    confidence: "~25%",
-    topBias: "sunk cost",
-    system:
-      "This is a System 1 call wearing a suit, fluent, certain, and missing every number that matters. Watch what is actually steering it.",
-    biases: [
+    id: "quit",
+    label: "Quit my job",
+    said: [
+      "I should quit my stable job and go full-time on my startup this quarter. I’ve thought about it for two years. ",
       {
-        name: "Sunk cost",
-        family: "need-to-act-fast",
-        evidence:
-          "the “two months on a POC” are gone either way, but they are doing most of the talking. You are reasoning from what you have spent, not from what the next month returns.",
+        text: "Friends love the idea.",
+        bias: "wysiati",
+        why: "Friends are not the market, and liking an idea is not the same as paying for it. That is politeness, not demand.",
+        ask: "What would a stranger pay for this today?",
       },
+      " I keep reading about ",
       {
-        name: "Planning fallacy",
-        family: "need-to-act-fast",
-        evidence:
-          "“about six months” is a best-case, single-point guess with no reference class, and the POC tested the fun 20%, not the six years of edge-cases that are the other 80%.",
+        text: "founders who quit and made it big",
+        bias: "survivorship",
+        why: "You are reading the winners. Far more people quit and quietly failed, and they never wrote the posts you are learning from.",
+        ask: "Who is missing from the stories you read?",
       },
+      ", and I’ll regret it forever if I don’t try. I’ve got ",
       {
-        name: "Survivorship",
-        family: "too-much-information",
-        evidence:
-          "“Stripe and others did it and won” quotes the visible survivors and steps over the graveyard of rewrites that quietly overran or were abandoned.",
+        text: "eight months of runway",
+        bias: "planning-fallacy",
+        why: "Your savings have quietly become your timeline. Eight months may be the best case, not the likely one.",
+        ask: "How long did it take others like you?",
       },
+      ". ",
       {
-        name: "WYSIATI",
-        family: "not-enough-meaning",
-        evidence:
-          "“the old thing is beyond saving” is a confident verdict built on what is annoying today, it ignores the undocumented business logic the old system silently encodes.",
+        text: "I just know it’ll take off.",
+        bias: "optimism",
+        why: "This certainty comes from how badly you want it. The market has not given you any sign yet.",
+        ask: "What is the cheapest test that could prove you wrong in six weeks?",
       },
     ],
-    outsideView:
-      "Big-bang rewrites of mature, in-production systems routinely run 2–3× the estimate, and a sobering share never fully replace the original. Against that base rate, “six months” is the floor, not the plan, anchor your timeline on your team’s own estimate-vs-actual history instead.",
-    premortem:
-      "Picture it a year out, failed: hidden rules surfaced mid-migration, you ended up running both systems at once, velocity dropped instead of rising, “six months” became eighteen, and leadership pulled the plug half-done, leaving two unfinished systems.",
-    questions: [
-      "If you'd never built the POC, would a full rewrite still be the obvious move today?",
-      "What's your team's real estimate-vs-actual ratio on big projects, and why are you the exception this time?",
-      "What logic lives only in the old code that nobody fully understands, and what happens to it on cutover day?",
-      "Could an incremental strangler-fig capture ~80% of the velocity gain at ~20% of the risk?",
-    ],
-    recalibration:
-      "Not “never rewrite.” The version that survives scrutiny: an incremental strangler-fig: carve off the worst module first, behind the existing interface, with a hard 3-month checkpoint and a timeline built from your own track record. Treat the POC as a learning artifact, not a down payment.",
-    confidenceLine:
-      "original full rewrite ~25% · incremental path at recoverable risk: moderate–high",
+    call: "Don’t quit cold. Get paying users first, not friends, and save for longer.",
+    sure: "About 15 to 20% for quitting now. Much higher if you take the safer path.",
+    usual:
+      "Most startups don’t get real traction in eight months. Many founders you admire first had savings, a co-founder or a side project.",
+    fails:
+      "A year from now, people were kind about the idea but nobody paid. The money ran out, and you took a worse job under pressure.",
+    better:
+      "Quit when you have paying users, 12 months or more of money, and a clear test that could prove you wrong.",
   },
   {
-    id: "quit",
-    chip: "Quit my job",
-    title: "Quit the stable job to go full-time on the startup",
-    mode: "forward",
-    input: {
-      judgment:
-        "I should quit my stable job and go full-time on my startup this quarter.",
-      reasoning:
-        "I've thought about it for two years. Friends love the idea. I keep reading about founders who quit and made it big, and I'll regret it forever if I don't try. I've got eight months of runway. I just know it'll take off.",
-    },
-    call: "Don’t quit cold. Get a real demand signal, paying users, not friends, and longer runway before you torch the income.",
-    confidence: "~15–20%",
-    topBias: "survivorship",
-    system:
-      "A wish narrating itself as a plan, two years of wanting, dressed up as readiness. The certainty is doing the work that evidence should.",
-    biases: [
+    id: "rewrite",
+    label: "Rewrite the old system",
+    said: [
+      "We should rewrite our 6-year-old backend from scratch this year. The codebase is a mess and the team hates it. ",
       {
-        name: "Survivorship",
-        family: "too-much-information",
-        evidence:
-          "“founders who quit and made it big” + “I keep reading about…”, you are reading the winners. The far larger crowd who quit and quietly failed never wrote the posts you are learning from.",
+        text: "We’ve spent two months on a proof-of-concept",
+        bias: "sunk-cost",
+        why: "Those two months are gone either way, but they are driving this choice. You are arguing from what you spent, not from what you will get.",
+        ask: "If you had never built it, would you still choose a rewrite?",
       },
+      " that went well, so I’m confident we can ",
       {
-        name: "WYSIATI",
-        family: "not-enough-meaning",
-        evidence:
-          "“friends love the idea”, friends are not the market and enthusiasm is not a purchase. That is politeness, not demand.",
+        text: "finish in six months",
+        bias: "planning-fallacy",
+        why: "This is a best case with nothing to compare it to. The trial covered the fun 20%, not six years of odd cases.",
+        ask: "How long did your last big project really take?",
       },
+      ". ",
       {
-        name: "Optimism",
-        family: "need-to-act-fast",
-        evidence:
-          "“I just know it’ll take off”, that is certainty borrowed from how badly you want it, not from any signal the market has actually given you.",
+        text: "Stripe and others did big rewrites and won.",
+        bias: "survivorship",
+        why: "You can see the ones that worked. You can’t see the rewrites that ran over or were dropped.",
+        ask: "Which rewrites failed, and why?",
       },
+      " ",
       {
-        name: "Planning fallacy",
-        family: "need-to-act-fast",
-        evidence:
-          "“eight months of runway” quietly becomes the timeline, but is eight months realistic time-to-traction, or just the best case before the money runs out?",
+        text: "The old thing is beyond saving.",
+        bias: "wysiati",
+        why: "This verdict rests on what annoys you today. It skips the business rules that live only in the old code.",
+        ask: "What does the old code know that nobody wrote down?",
       },
     ],
-    outsideView:
-      "Most startups don’t reach real traction in eight months, and the base rate for “quit cold, full attention → it takes off” is sobering. Many of the founders you admire also kept de-risking, a co-founder, savings, a side-project first, rather than leaping blind.",
-    premortem:
-      "Picture it a year out, failed: the idea got warm encouragement but no paying customers, the eight months drained into building instead of selling, the runway ran out before product-market fit, and you took a worse job under pressure.",
-    questions: [
-      "What would a stranger, not a friend, actually pay for this today? Have you charged anyone?",
-      "What's the base rate of your kind of startup hitting traction in eight months, and why are you the exception?",
-      "What is the cheapest experiment that could prove you wrong in six weeks instead of eight months?",
-      "Could you get the same signal nights-and-weekends, or with a co-founder, before quitting?",
-    ],
-    recalibration:
-      "Not “never.” Quit when you have a demand signal you genuinely can’t get part-time, paying users, a converting waitlist, plus 12+ months of runway and a falsifiable milestone. Until then, run the cheapest disproof you can design.",
-    confidenceLine:
-      "quit-now plan ~15–20% · de-risked path: meaningfully higher",
+    call: "Don’t rewrite it all at once. Replace the worst part first, and review in three months.",
+    sure: "About 25% for the full rewrite. Moderate to high for the step-by-step path.",
+    usual:
+      "Big rewrites of working systems often take two to three times the estimate, and some never fully replace the original.",
+    fails:
+      "A year from now, hidden rules turned up halfway. You are running both systems, six months became eighteen, and the project was stopped half done.",
+    better:
+      "Replace one part at a time behind the same interface. Set the timeline from your own track record.",
   },
   {
     id: "sell",
-    chip: "Hold a stock down 40%",
-    title: "Hold the stock that is down 40%",
-    mode: "forward",
-    input: {
-      judgment:
-        "I won't sell my shares even though they're down 40%, I'll hold till they're back to what I paid.",
-      reasoning:
-        "I bought at $100, it's $60. Selling locks in the loss. I've read up and there are reasons it'll bounce back. It was $100 once, so it can be again. I'd feel like an idiot selling at the bottom.",
-    },
-    call: "The price you paid is irrelevant. Decide on forward value only: with fresh cash, would you buy this at $60 today on the merits?",
-    confidence: "low",
-    topBias: "anchoring",
-    system:
-      "Every reason here points backward, at the price you paid, not forward, at what the share is worth now.",
-    biases: [
+    label: "Hold a falling stock",
+    said: [
+      "I won’t sell my shares even though they’re down 40%. I’ll hold till they’re ",
       {
-        name: "Anchoring",
-        family: "too-much-information",
-        evidence:
-          "“back to what I paid” and “it was $100 once, so it can be again”, the purchase price is an arbitrary anchor the stock has no memory of.",
+        text: "back to what I paid",
+        bias: "anchoring",
+        why: "The price you paid is just a number you remember. The share does not remember it.",
+        ask: "If you had never seen that price, what would you say it is worth?",
       },
+      ". ",
       {
-        name: "Loss aversion",
-        family: "need-to-act-fast",
-        evidence:
-          "“selling locks in the loss” / “I’d feel like an idiot selling at the bottom”, the pain of realising the loss is steering this, not the forward expected return.",
+        text: "I bought at $100, it’s $60.",
+        bias: "sunk-cost",
+        why: "You are holding because of money already spent, not because of what the next dollar here is likely to earn.",
+        ask: "If you had $60 in cash today, would you buy this share?",
       },
+      " ",
       {
-        name: "Sunk cost",
-        family: "need-to-act-fast",
-        evidence:
-          "you are holding because of the $100 already paid, not because of what the next dollar in this position is likely to earn.",
+        text: "Selling locks in the loss.",
+        bias: "loss-aversion",
+        why: "You are avoiding the pain of making the loss real. That says nothing about what the share will do next.",
+        ask: "Are you choosing a better result, or dodging a bad feeling?",
       },
+      " ",
       {
-        name: "Confirmation",
-        family: "too-much-information",
-        evidence:
-          "“I’ve read up and there are reasons it’ll bounce back”, those reasons were gathered after you had already decided to hold.",
+        text: "I’ve read up and there are reasons it’ll bounce back.",
+        bias: "confirmation",
+        why: "You may have looked for these reasons after you had already decided to hold.",
+        ask: "Did you find these reasons before you decided, or after?",
       },
+      " It was $100 once, so it can be again. I’d feel like an idiot selling at the bottom.",
     ],
-    outsideView:
-      "A share price has no memory of what you paid; “it was $100 once” tells you nothing about whether $60 is cheap today. The only forward-looking question is the base-rate one, with fresh cash, would you buy this at $60 right now?",
-    premortem:
-      "Picture it a year out: it drifted to $40, you rode it all the way down “waiting for break-even,” and the capital that could have compounded elsewhere sat dead, anchored to a number only you still care about.",
-    questions: [
-      "If you had $60 in cash today, would you buy this stock right now? (If not: why are you holding it?)",
-      "What does the price you paid have to do with its future value?",
-      "Are your “reasons it’ll bounce back” things you found before deciding to hold, or after?",
-      "Is there any price at which you would sell, or is the answer always “wait for break-even”?",
-    ],
-    recalibration:
-      "Ignore the $100 anchor entirely. Hold only if you’d actively buy at $60 today on the merits; otherwise sell and redeploy. The decision is about forward value and opportunity cost, not getting made whole.",
-    confidenceLine:
-      "“hold to break-even” as reasoned: low · decide on forward value instead",
+    call: "Forget the price you paid. With fresh cash, would you buy this at $60 today?",
+    sure: "Low, for the plan to hold until you break even.",
+    usual:
+      "A share price has no memory. “It was $100 once” does not tell you if $60 is cheap today.",
+    fails:
+      "A year from now, it slid to $40 while you waited to break even. The money could have been growing somewhere else.",
+    better:
+      "Hold only if you would buy it today at $60. If not, sell and put the money to better use.",
   },
 ];

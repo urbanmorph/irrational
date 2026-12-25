@@ -1,10 +1,24 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import AuditCard from '../components/AuditCard.astro';
-import { EXAMPLES } from '../data/examples';
+import { BIASES, FAMILIES, type Family } from '../data/biases';
+import { EXAMPLES, isMark } from '../data/examples';
 import { forgePrefix } from '../engine/scaffold';
 
 const prefix = forgePrefix('forward');
+const families = Object.keys(FAMILIES) as Family[];
+
+// Each highlighted line, joined to its bias. The second one opens first: it is the
+// easiest to get at a glance.
+const cases = EXAMPLES.map((ex) => {
+  const parts = ex.said.map((part) => {
+    if (!isMark(part)) return { text: part, mark: null };
+    const bias = BIASES.find((b) => b.id === part.bias)!;
+    const id = `why-${ex.id}-${bias.id}`;
+    return { text: part.text, mark: { ...part, id, name: bias.name, color: FAMILIES[bias.family].color } };
+  });
+  const marks = parts.flatMap((p) => (p.mark ? [p.mark] : []));
+  return { ...ex, parts, marks, open: marks[1].id };
+});
 
 const siteSchema = {
   '@context': 'https://schema.org',
@@ -34,170 +48,228 @@ const siteSchema = {
   ],
 };
 
-const heroBands: [string, string, string][] = [
-  ['sunk cost', '--color-s1', '64%'],
-  ['overconfidence', '--color-s2', '48%'],
-  ['planning fallacy', '--color-s3', '72%'],
-  ['confirmation', '--color-s4', '40%'],
-  ['anchoring', '--color-s5', '58%'],
-  ['hindsight', '--color-s6', '34%'],
-];
 ---
 
 <Layout>
   <script type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
 
-  <!-- The only dark/ink section. -->
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-left">
-        <p class="label hl">Open · Adversarial · via MCP</p>
-        <h1>Irrational</h1>
-        <p class="tag">
-          A field guide to the mistakes your mind makes, and an engine that
-          <em>refracts your decision</em> into the biases bending it.
-        </p>
-        <p class="label hl scroll-cue">↓ audit a decision below, free, in your own AI</p>
-      </div>
+  <!-- With no script, show every example and argument. -->
+  <noscript><style is:inline>.closed.closed { display: block; }</style></noscript>
 
-      <div class="hero-right">
-        <div class="prism" aria-hidden="true">
-          <div class="beam-in"></div>
-          <div class="glass"></div>
-          <div class="bands">
-            {
-              heroBands.map(([nm, varName, w]) => (
-                <div class="band">
-                  <span class="bar" style={`width:${w};background:var(${varName});color:var(${varName})`} />
-                  <span class="nm">{nm}</span>
-                </div>
-              ))
-            }
-          </div>
-        </div>
-      </div>
-    </div>
-    <hr class="spectrum-rule" />
+  <section class="wrap hero">
+    <h1>Your AI tends to agree with you. Make it argue.</h1>
+    <p class="lede">
+      Irrational checks a decision for the mistakes minds make. It points at the exact words where each one shows
+      up, and asks you the hard question.
+    </p>
   </section>
 
-  <!-- Warm-paper body. Primary action first (the bar), then the pre-built scenarios. -->
-  <section class="engine" id="engine">
-    <div class="wrap">
-      <div class="eyebrow">
-        <span class="label">The engine</span>
-        <span class="ln"></span>
-      </div>
-
-      <h2 class="engine-h">Audit a decision you're facing.</h2>
-      <p class="engine-sub">
-        Irrational writes the adversarial prompt; <strong>your own AI runs it</strong>. We have no model of our own,
-        and nothing you type is stored.
-      </p>
-
-      <div class="forge">
-        <div class="searchbar">
-          <textarea id="forge-input" rows="2" placeholder="Type the decision you're weighing, and how you got to it…"></textarea>
-          <button id="copy-btn" class="search-btn">Copy prompt</button>
-        </div>
-
-        <ol class="forge-steps">
-          <li><b>1</b> Describe your decision</li>
-          <li><b>2</b> Copy the prompt (or open it in your AI)</li>
-          <li><b>3</b> Paste into your AI to get the audit</li>
-        </ol>
-
-        <div class="forge-actions">
-          <span class="open-lead">Open the prompt in:</span>
-          <button data-ai="chatgpt" class="link-btn">ChatGPT ↗</button>
-          <button data-ai="claude" class="link-btn">Claude ↗</button>
-          <label class="lang-pick">
-            Reply in
-            <select id="forge-lang" aria-label="Language for the audit">
-                <option value="">English</option>
-                <optgroup label="Indian languages">
-                  <option value="Hindi">हिन्दी: Hindi</option>
-                  <option value="Bengali">বাংলা: Bengali</option>
-                  <option value="Marathi">मराठी: Marathi</option>
-                  <option value="Telugu">తెలుగు: Telugu</option>
-                  <option value="Tamil">தமிழ்: Tamil</option>
-                  <option value="Gujarati">ગુજરાતી: Gujarati</option>
-                  <option value="Urdu">اردو: Urdu</option>
-                  <option value="Kannada">ಕನ್ನಡ: Kannada</option>
-                  <option value="Odia">ଓଡ଼ିଆ: Odia</option>
-                  <option value="Malayalam">മലയാളം: Malayalam</option>
-                  <option value="Punjabi">ਪੰਜਾਬੀ: Punjabi</option>
-                  <option value="Assamese">অসমীয়া: Assamese</option>
-                </optgroup>
-                <optgroup label="Other">
-                  <option value="Spanish">Español</option>
-                  <option value="French">Français</option>
-                  <option value="Arabic">العربية</option>
-                  <option value="Mandarin Chinese">中文</option>
-                </optgroup>
-              </select>
-            </label>
+  {
+    cases.map((ex, i) => (
+      <div data-case={ex.id} class:list={{ closed: i > 0 }}>
+        <section class="example" aria-label={`Worked example: ${ex.label}`}>
+          <div class="said">
+            <div class="tabs" role="group" aria-label="Pick an example">
+              {cases.map((t) => (
+                <button type="button" class="tap" data-tab={t.id} aria-pressed={t.id === ex.id ? 'true' : 'false'}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <p class="words">
+              {ex.parts.map(({ text, mark }) =>
+                mark ? (
+                  <a
+                    class="mark hl"
+                    href={`#${mark.id}`}
+                    style={`--hl:${mark.color}`}
+                    aria-current={mark.id === ex.open ? 'true' : undefined}
+                    set:text={text}
+                  />
+                ) : (
+                  <Fragment set:text={text} />
+                ),
+              )}
+            </p>
+            <p class="tip">Tap a highlighted line to see the argument. This is a sample decision.</p>
           </div>
-          <p class="forge-note" id="forge-note">We run no model; nothing you type is stored.</p>
-      </div>
+          <div class="argument" aria-live="polite">
+            {ex.marks.map((m) => (
+              <div class:list={['why', { closed: m.id !== ex.open }]} id={m.id} style={`--hl:${m.color}`}>
+                <h2>{m.name}</h2>
+                <p>{m.why}</p>
+                <p class="ask">
+                  <span>Ask yourself</span>
+                  {m.ask}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
 
-      <p class="or-label label">…or watch it work on a pre-built scenario</p>
-      <div class="tabs" role="tablist">
-        {
-          EXAMPLES.map((ex, i) => (
-            <button class:list={['tab', { active: i === 0 }]} data-target={ex.id} role="tab">
-              {ex.chip}
-            </button>
-          ))
-        }
+        <section class="verdict">
+          <div class="wrap">
+            <h2>Then it gives you a clear answer</h2>
+            <p class="call">{ex.call}</p>
+            <dl>
+              <div><dt>How sure you should be</dt><dd>{ex.sure}</dd></div>
+              <div><dt>What usually happens</dt><dd>{ex.usual}</dd></div>
+              <div><dt>How it could fail</dt><dd>{ex.fails}</dd></div>
+              <div><dt>A version that holds up</dt><dd>{ex.better}</dd></div>
+            </dl>
+          </div>
+        </section>
       </div>
-      <div class="readouts">
-        {EXAMPLES.map((ex, i) => <AuditCard ex={ex} active={i === 0} />)}
-      </div>
+    ))
+  }
 
-      <p class="more">
-        Verdict-first, every bias tied to the words you wrote. <a href="/biases">Browse all 22 biases →</a>
+  <section class="wrap try" id="engine">
+    <div class="try-intro">
+      <h2 class="big">Now try it on your own decision</h2>
+      <p>
+        Write what you want to do, and why. We turn it into a prompt. You paste that into the AI you already use,
+        and it argues back.
       </p>
+      <p><strong>We run no AI of our own, and nothing you type is stored.</strong></p>
+    </div>
+    <div class="try-form">
+      <label for="forge-input">Your decision, and how you got to it</label>
+      <textarea id="forge-input" rows="6" placeholder="I want to move to Pune for a new job because…"></textarea>
+      <div class="actions">
+        <button type="button" class="btn" id="copy-btn">Copy prompt</button>
+        <label class="lang">
+          Reply in
+          <select id="forge-lang">
+            <option value="">English</option>
+            <optgroup label="Indian languages">
+            <option value="Hindi">हिन्दी: Hindi</option>
+            <option value="Bengali">বাংলা: Bengali</option>
+            <option value="Marathi">मराठी: Marathi</option>
+            <option value="Telugu">తెలుగు: Telugu</option>
+            <option value="Tamil">தமிழ்: Tamil</option>
+            <option value="Gujarati">ગુજરાતી: Gujarati</option>
+            <option value="Urdu">اردو: Urdu</option>
+            <option value="Kannada">ಕನ್ನಡ: Kannada</option>
+            <option value="Odia">ଓଡ଼ିଆ: Odia</option>
+            <option value="Malayalam">മലയാളം: Malayalam</option>
+            <option value="Punjabi">ਪੰਜਾਬੀ: Punjabi</option>
+            <option value="Assamese">অসমীয়া: Assamese</option>
+            </optgroup>
+            <optgroup label="Other">
+            <option value="Spanish">Español</option>
+            <option value="French">Français</option>
+            <option value="Arabic">العربية</option>
+            <option value="Mandarin Chinese">中文</option>
+            </optgroup>
+          </select>
+        </label>
+      </div>
+      <p class="paste">
+        Then paste it into
+        <button type="button" class="tap" data-ai="https://chatgpt.com/">ChatGPT</button>,
+        <button type="button" class="tap" data-ai="https://claude.ai/new">Claude</button>
+        or any other AI.
+      </p>
+      <p id="forge-note" role="status"></p>
+      <!-- Only when the browser blocks the copy: the prompt, ready to copy by hand. -->
+      <textarea id="forge-prompt" rows="6" aria-label="Your prompt" readonly hidden></textarea>
     </div>
   </section>
 
-  <section class="why">
-    <div class="wrap">
-      <div class="why-inner">
-        <p class="label why-kick">Why not just ask your AI?</p>
-        <p class="why-line">
-          Because your AI is trained to <em>agree</em>, to help you execute the framing you walked in with.
-          Irrational assumes you're biased, refuses to validate, and <strong>argues the other side</strong>, and
-          every bias it names is <a href="/sources">cited to its primary source</a>, not improvised.
-        </p>
+  <section aria-labelledby="groups">
+    <div class="wrap groups-head">
+      <h2 class="big" id="groups">{BIASES.length} biases, in four groups</h2>
+      <p>
+        <a class="tap" href="/biases">Open the field guide</a>
+        <a class="tap" href="/sources">See the source for each one</a>
+      </p>
+    </div>
+    <div class="groups">
+      {
+        families.map((fam) => (
+          <div class="group" style={`--hl:${FAMILIES[fam].color}`}>
+            <h3>{FAMILIES[fam].label}</h3>
+            <p>{FAMILIES[fam].blurb}</p>
+            <ul>
+              {BIASES.filter((b) => b.family === fam).map((b) => (
+                <li>
+                  <a href={`/biases#${b.id}`}>{b.name}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="wrap connect">
+    <div class="connect-ai">
+      <h2 class="mid">Let your AI check itself</h2>
+      <p>
+        Connect Irrational once to Claude, Cursor or any agent that uses MCP. Then your AI can check its own advice
+        before it gives it to you. You need no key and no account.
+      </p>
+      <p class="run">In Claude Code, run this</p>
+      <pre
+        class="code"><code>claude mcp add --transport http irrational https://irrational.pages.dev/mcp/server</code></pre>
+      <a class="tap" href="/mcp">Set up another app</a>
+    </div>
+    <div class="paper">
+      <svg viewBox="0 0 150 200" aria-hidden="true">
+        <path d="M12 14 136 6l10 178-124 10Z" fill="#cdb5ff"></path>
+        <g fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M4 6h128v184H4Z" fill="#fff"></path>
+          <path d="M18 28h74" stroke-width="7"></path>
+          <path d="M18 52h14v14H18ZM18 80h14v14H18ZM18 108h14v14H18ZM42 59h70M42 87h56M42 115h64M18 146h98M18 166h98"
+          ></path>
+          <path d="m20 86 5 6 12-18" stroke-width="4"></path>
+        </g>
+      </svg>
+      <div>
+        <h2>No AI? Use a pen</h2>
+        <p>The same check fits on a printed sheet. Keep one in your notebook.</p>
+        <a class="tap" href="/checklist">Print the sheet</a>
       </div>
     </div>
   </section>
 </Layout>
 
 <script define:vars={{ prefix }}>
-  const tabs = document.querySelectorAll('.tab[data-target]');
-  const readouts = document.querySelectorAll('[data-readout]');
+  // ── The worked examples ──
+  document.querySelectorAll('[data-case]').forEach((box) => {
+    box.querySelectorAll('[data-tab]').forEach((tab) =>
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('[data-case]').forEach((other) => {
+          other.classList.toggle('closed', other.dataset.case !== tab.dataset.tab);
+        });
+        // Every example has its own row of tabs, so keep focus on the one just used.
+        document.querySelector(`[data-case="${tab.dataset.tab}"] [data-tab="${tab.dataset.tab}"]`).focus();
+      }),
+    );
 
-  tabs.forEach((t) =>
-    t.addEventListener('click', () => {
-      const id = t.getAttribute('data-target');
-      tabs.forEach((x) => x.classList.toggle('active', x === t));
-      readouts.forEach((r) => {
-        const show = r.getAttribute('data-id') === id;
-        r.hidden = !show;
-        if (show) {
-          r.classList.remove('flash');
-          void r.offsetWidth;
-          r.classList.add('flash');
-        }
-      });
-    }),
-  );
+    const marks = box.querySelectorAll('.mark');
+    marks.forEach((mark) =>
+      mark.addEventListener('click', (e) => {
+        e.preventDefault();
+        marks.forEach((m) => {
+          const on = m === mark;
+          if (on) m.setAttribute('aria-current', 'true');
+          else m.removeAttribute('aria-current');
+          document.getElementById(m.hash.slice(1)).classList.toggle('closed', !on);
+        });
+        // On a phone the argument sits below the words, so bring it into view.
+        const why = document.getElementById(mark.hash.slice(1));
+        if (why.getBoundingClientRect().bottom > window.innerHeight) why.scrollIntoView({ block: 'nearest' });
+      }),
+    );
+  });
 
+  // ── Your own decision ──
   const input = document.getElementById('forge-input');
   const note = document.getElementById('forge-note');
+  const byHand = document.getElementById('forge-prompt');
   const langSel = document.getElementById('forge-lang');
-  const DEFAULT_NOTE = note ? note.textContent : '';
 
   // Default the dropdown to the visitor's browser language, if we offer it.
   if (langSel && navigator.language) {
@@ -232,431 +304,398 @@ const heroBands: [string, string, string][] = [
     );
   };
 
-  const buildPrompt = () => {
-    const t = (input && input.value ? input.value : '').trim();
-    return (
-      prefix +
-      '\n\n--- MY DECISION ---\n' +
-      (t || '(describe your decision and how you got to it here)') +
-      '\n\nProduce the composed audit: THE CALL (verdict first, naming its top bias), THE AUDIT' +
-      ' (biases with evidence from my words, outside view, premortem), SIT WITH THIS, THE RECALIBRATION.' +
-      languageLine()
-    );
+  const buildPrompt = (decision) =>
+    prefix +
+    '\n\n--- MY DECISION ---\n' +
+    decision +
+    '\n\nProduce the composed audit: THE CALL (verdict first, naming its top bias), THE AUDIT' +
+    ' (biases with evidence from my words, outside view, premortem), SIT WITH THIS, THE RECALIBRATION.' +
+    languageLine();
+
+  // Copies the prompt and says what happened. True when it is on the clipboard.
+  const copyPrompt = async (done) => {
+    const decision = input.value.trim();
+    if (!decision) {
+      note.textContent = 'Write your decision first.';
+      input.focus();
+      return false;
+    }
+    const prompt = buildPrompt(decision);
+    try {
+      await navigator.clipboard.writeText(prompt);
+      byHand.hidden = true;
+      note.textContent = done;
+      return true;
+    } catch {
+      note.textContent = 'Your browser blocked the copy. Copy the prompt from this box instead.';
+      byHand.value = prompt;
+      byHand.hidden = false;
+      byHand.select();
+      return false;
+    }
   };
 
-  const copyBtn = document.getElementById('copy-btn');
-  copyBtn?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(buildPrompt());
-      copyBtn.textContent = 'Copied ✓';
-      if (note) note.textContent = 'Prompt copied. Now paste it into ChatGPT, Claude, or any AI to get your audit.';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copy prompt';
-        if (note) note.textContent = DEFAULT_NOTE;
-      }, 3200);
-    } catch {
-      copyBtn.textContent = 'Copy failed';
-    }
-  });
+  document.getElementById('copy-btn').addEventListener('click', () => copyPrompt('Prompt copied. Now paste it into your AI.'));
 
   document.querySelectorAll('[data-ai]').forEach((b) =>
     b.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(buildPrompt());
-        if (note) note.textContent = 'Prompt copied. Paste it into the chat that just opened to get your audit.';
-      } catch {
-        /* clipboard may be blocked; still open the chat */
-      }
-      const url = b.getAttribute('data-ai') === 'claude' ? 'https://claude.ai/new' : 'https://chatgpt.com/';
-      window.open(url, '_blank', 'noopener');
+      if (await copyPrompt('Prompt copied. Paste it into the chat that just opened.'))
+        window.open(b.dataset.ai, '_blank', 'noopener');
     }),
   );
 </script>
 
 <style>
-  /* ── Hero (the only dark section) ─────────────────────────────────────────── */
+  .closed {
+    display: none;
+  }
   .hero {
-    background: var(--color-ink);
-    color: var(--color-paper);
-    overflow: hidden;
-    position: relative;
-  }
-  .hero::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(60% 70% at 80% 38%, rgba(226, 69, 44, 0.13), transparent 60%);
-  }
-  .hero-grid {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 46px;
-    align-items: center;
-    padding-block: 78px 64px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 20px clamp(32px, 5vw, 72px);
+    padding-block: clamp(20px, 3vw, 44px) clamp(24px, 3vw, 40px);
   }
   .hero h1 {
-    font-style: italic;
-    font-size: clamp(3rem, 8vw, 6rem);
-    line-height: 0.9;
-    margin-top: 14px;
+    flex: 1.9 1 340px;
+    min-width: 0;
+    font-size: clamp(2.5rem, 5.7vw, 5rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
   }
-  .hl {
-    color: var(--color-taupe-ink);
+  .hero .lede {
+    flex: 1 1 300px;
+    max-width: 48ch;
+    margin: 0;
   }
-  .tag {
-    font-size: 1.3rem;
-    max-width: 30ch;
-    margin-top: 18px;
-    color: #ede6da;
+  .big {
+    font-size: clamp(2.125rem, 4.4vw, 3.5rem);
   }
-  .tag em {
-    font-style: italic;
-    color: #fff;
-  }
-  .scroll-cue {
-    margin-top: 30px;
-  }
-  .hero-right {
-    display: flex;
-    justify-content: center;
-  }
-  .prism {
-    display: flex;
-    align-items: center;
-    min-height: 280px;
-  }
-  .beam-in {
-    height: 2px;
-    width: 46px;
-    background: linear-gradient(90deg, transparent, #fff);
-    box-shadow: 0 0 12px #fff;
-    align-self: center;
-  }
-  .glass {
-    width: 0;
-    height: 0;
-    border-left: 42px solid transparent;
-    border-right: 42px solid transparent;
-    border-bottom: 80px solid rgba(255, 255, 255, 0.1);
-    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.18));
-    transform: rotate(8deg);
-    margin: 0 4px;
-  }
-  .bands {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    padding-left: 8px;
-  }
-  .band {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-  }
-  .band .bar {
-    height: 6px;
-    border-radius: 3px;
-    box-shadow: 0 0 9px currentColor;
-    opacity: 0.9;
-    display: inline-block;
-  }
-  .band .nm {
-    font-family: var(--font-mono);
-    font-size: 0.71rem;
-    color: #d8cfc5;
-    white-space: nowrap;
+  .mid {
+    font-size: clamp(1.875rem, 3.6vw, 2.875rem);
   }
 
-  /* ── Engine: warm-paper body ──────────────────────────────────────────────── */
-  .engine {
-    background: var(--color-paper);
-    color: var(--color-ink);
-    padding: 56px 0 72px;
+  /* ── The worked example: the words, and the argument against them ───────── */
+  .example {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    border-block: 2px solid var(--color-ink);
   }
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 14px;
-  }
-  .eyebrow .ln {
-    flex: 1;
-    height: 1px;
-    background: var(--color-rule);
-  }
-  .engine .label {
-    color: var(--color-taupe);
-  }
-  .engine-h {
-    font-size: clamp(1.7rem, 4vw, 2.4rem);
-    margin: 0 0 10px;
-  }
-  .engine-sub {
-    max-width: 58ch;
-    margin: 0 0 22px;
-    color: #4a423b;
-    font-size: 1.02rem;
-    line-height: 1.5;
-  }
-  .engine-sub strong {
-    color: var(--color-ink);
-  }
-
-  /* the prominent "search bar", where you build the prompt */
-  .forge {
-    max-width: 760px;
-  }
-  /* numbered flow so the copy-then-paste step is unmistakable */
-  .forge-steps {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 9px 22px;
-    margin: 14px 2px 0;
-    padding: 0;
-    font-family: var(--font-mono);
-    font-size: 0.76rem;
-    color: var(--color-taupe);
-  }
-  .forge-steps li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .forge-steps b {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: var(--color-ink);
-    color: #fff;
-    font-size: 0.66rem;
-    flex: none;
-  }
-  .forge-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px 14px;
-    margin: 16px 2px 0;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--color-taupe);
-  }
-  .open-lead {
-    color: var(--color-taupe);
-  }
-  .forge-note {
-    margin: 12px 2px 0;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--color-taupe);
-    line-height: 1.5;
-  }
-  .searchbar {
-    display: flex;
-    align-items: stretch;
-    background: #fff;
-    border: 1px solid var(--color-rule);
-    border-radius: 14px;
-    box-shadow: 0 16px 38px -22px rgba(26, 23, 20, 0.32);
-    overflow: hidden;
-    transition:
-      border-color 0.15s ease,
-      box-shadow 0.15s ease;
-  }
-  .searchbar:focus-within {
-    border-color: var(--color-ink);
-    box-shadow: 0 18px 40px -18px rgba(26, 23, 20, 0.42);
-  }
-  .searchbar textarea {
-    flex: 1;
-    border: 0;
-    background: transparent;
-    color: var(--color-ink);
-    font-family: var(--font-body);
-    font-size: 1.12rem;
-    line-height: 1.4;
-    padding: 17px 20px;
-    resize: none;
-    min-height: 62px;
-  }
-  .searchbar textarea:focus {
-    outline: none;
-  }
-  .searchbar textarea::placeholder {
-    color: var(--color-taupe);
-  }
-  .search-btn {
-    flex: none;
-    align-self: stretch;
-    border: 0;
-    background: var(--color-vermilion-deep);
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 0.92rem;
-    padding: 0 24px;
-    cursor: pointer;
-    transition: background 0.15s ease;
-  }
-  .search-btn:hover {
-    background: var(--color-vermilion-deeper);
-  }
-  .forge-sub {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin: 12px 2px 0;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--color-taupe);
-    line-height: 1.5;
-  }
-  .open-links {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex: none;
-  }
-  .lang-pick {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--color-taupe);
-  }
-  .lang-pick select {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--color-ink);
-    background: #fff;
-    border: 1px solid var(--color-rule);
-    border-radius: 6px;
-    padding: 4px 6px;
-    cursor: pointer;
-  }
-  .lang-pick select:hover {
-    border-color: var(--color-taupe);
-  }
-  .link-btn {
-    background: none;
-    border: 0;
-    cursor: pointer;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--color-ink);
-    opacity: 0.82;
-    border-bottom: 1px solid var(--color-rule);
-    padding: 0 0 2px;
-    white-space: nowrap;
-  }
-  .link-btn:hover {
-    color: var(--color-vermilion-deep);
-    opacity: 1;
-  }
-
-  /* secondary: scenario tabs on the audit panel */
-  .or-label {
-    margin: 36px 0 12px;
-    color: var(--color-taupe);
+  .said {
+    padding-block: clamp(16px, 2.4vw, 32px) clamp(28px, 4vw, 52px);
+    padding-left: max(var(--edge), env(safe-area-inset-left));
+    padding-right: var(--gutter);
   }
   .tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 0 22px;
   }
-  .tab {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    background: #fff;
-    color: var(--color-ink);
-    border: 1px solid var(--color-rule);
-    border-radius: 9px;
-    padding: 9px 15px;
+  .tabs button {
+    border-block: 3px solid transparent;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
   }
-  .tab:hover {
-    border-color: var(--color-taupe);
+  .tabs button:hover,
+  .tabs button[aria-pressed='true'] {
+    border-bottom-color: var(--color-ink);
   }
-  .tab.active {
-    background: var(--color-vermilion-deep);
-    color: #fff;
-    border-color: var(--color-vermilion-deep);
+  .words {
+    margin: 24px 0 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.9vw, 2.5rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
   }
-  .more {
-    margin-top: 22px;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    color: var(--color-taupe);
-  }
-  .more a {
-    color: var(--color-ink);
-    border-bottom: 1px solid var(--color-rule);
+  .mark {
+    padding: 0.06em 0.16em;
     text-decoration: none;
   }
-  .more a:hover {
-    color: var(--color-vermilion-deep);
+  .mark:hover {
+    box-shadow: inset 0 -0.09em var(--color-ink);
+  }
+  .mark[aria-current] {
+    background: var(--color-ink);
+    color: var(--hl);
+  }
+  .tip {
+    margin: 24px 0 0;
+    color: var(--color-muted);
+  }
+  .argument {
+    display: grid;
+  }
+  .why {
+    padding-block: clamp(24px, 3vw, 40px);
+    padding-left: max(16px, 3vw);
+    padding-right: max(var(--edge), env(safe-area-inset-right));
+    background: var(--hl);
+    font-size: 1.25rem;
+  }
+  .why h2 {
+    font-size: clamp(2rem, 3.6vw, 2.875rem);
+  }
+  .why p {
+    max-width: 36ch;
+    margin: 16px 0 0;
+  }
+  .why .ask {
+    max-width: 24ch;
+    margin-top: 32px;
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .ask span {
+    display: block;
+    margin-bottom: 8px;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  @media (max-width: 760px) {
+    .example {
+      grid-template-columns: 1fr;
+    }
+    .said {
+      padding-right: max(var(--edge), env(safe-area-inset-right));
+    }
+    .why {
+      padding-left: max(var(--edge), env(safe-area-inset-left));
+    }
   }
 
-  /* "why not just ask your AI?" band */
-  .why {
-    background: var(--color-paper);
-    padding: 0 0 72px;
+  /* ── The verdict ────────────────────────────────────────────────────────── */
+  .verdict {
+    padding-block: clamp(40px, 6vw, 84px);
+    background: var(--color-ink);
+    color: var(--color-paper);
   }
-  .why-inner {
-    max-width: 720px;
-    border-top: 1px solid var(--color-rule);
-    padding-top: 32px;
+  .verdict h2 {
+    font-family: var(--font-body);
+    font-size: 1.1875rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.4;
   }
-  .why-kick {
-    color: var(--color-taupe);
-    margin: 0 0 14px;
-  }
-  .why-line {
+  .call {
+    max-width: 25ch;
+    margin: 14px 0 0;
     font-family: var(--font-display);
-    font-size: clamp(1.35rem, 3vw, 1.85rem);
-    line-height: 1.34;
+    font-size: clamp(2rem, 4.8vw, 3.875rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  .verdict dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 28px 40px;
+    margin: clamp(32px, 4vw, 56px) 0 0;
+  }
+  .verdict dt {
+    font-weight: 600;
+  }
+  .verdict dd {
+    margin: 6px 0 0;
+    color: var(--color-on-ink);
+    text-wrap: pretty;
+  }
+
+  /* ── Your own decision ──────────────────────────────────────────────────── */
+  .try {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px clamp(32px, 6vw, 96px);
+    padding-block: clamp(44px, 6vw, 88px);
+  }
+  .try-intro {
+    flex: 1 1 300px;
+    min-width: 0;
+  }
+  .try-intro p {
+    max-width: 42ch;
+    margin: 16px 0 0;
+  }
+  .try-form {
+    flex: 1.6 1 340px;
+    min-width: 0;
+  }
+  .try-form label {
+    font-weight: 600;
+  }
+  textarea,
+  select {
+    border: 2px solid var(--color-ink);
+    border-radius: 4px;
+    background: var(--color-paper);
     color: var(--color-ink);
+    font: inherit;
+  }
+  textarea {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+    padding: 18px 20px;
+    font-size: 1.25rem;
+    resize: vertical;
+  }
+  textarea::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-top: 16px;
+  }
+  .try-form .lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 400;
+  }
+  select {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .paste {
+    margin: 10px 0 0;
+  }
+  .paste button {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+  #forge-note {
+    min-height: 1.5em;
+    margin: 0;
+    font-weight: 600;
+  }
+
+  /* ── The four groups ────────────────────────────────────────────────────── */
+  .groups-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 40px;
+    padding-bottom: 28px;
+    font-weight: 600;
+  }
+  .groups-head p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
     margin: 0;
   }
-  .why-line em {
-    font-style: italic;
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: auto auto 1fr;
   }
-  .why-line strong {
+  .group {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    gap: 0;
+    padding: 28px max(16px, 2vw) 32px;
+    background: var(--hl);
+  }
+  .group:first-child {
+    padding-left: max(var(--edge), env(safe-area-inset-left));
+  }
+  .group:last-child {
+    padding-right: max(var(--edge), env(safe-area-inset-right));
+  }
+  .group h3 {
+    font-size: 1.5rem;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
+  }
+  .group p {
+    margin: 8px 0 18px;
+  }
+  .group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .group li {
+    border-top: 1px solid var(--color-ink);
+  }
+  .group li a {
+    display: block;
+    padding: 9px 0;
     font-weight: 600;
-    color: var(--color-vermilion-deep);
-  }
-  .why-line a {
-    color: var(--color-ink);
-    border-bottom: 1px solid var(--color-rule);
     text-decoration: none;
   }
-  .why-line a:hover {
-    color: var(--color-vermilion-deep);
+  .group li a:hover {
+    text-decoration: underline;
   }
-
-  @media (max-width: 820px) {
-    .hero-grid {
-      grid-template-columns: 1fr;
-      gap: 30px;
-      padding-block: 54px 40px;
+  @media (max-width: 1000px) {
+    .groups {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: none;
     }
-    .hero-right {
-      order: -1;
-      justify-content: flex-start;
+    .group:nth-child(odd) {
+      padding-left: max(var(--edge), env(safe-area-inset-left));
+    }
+    .group:nth-child(even) {
+      padding-right: max(var(--edge), env(safe-area-inset-right));
     }
   }
   @media (max-width: 560px) {
-    .forge-sub {
-      flex-direction: column;
-      gap: 8px;
+    .groups {
+      grid-template-columns: 1fr;
     }
+    .group {
+      padding-inline: max(var(--edge), env(safe-area-inset-left)) max(var(--edge), env(safe-area-inset-right));
+    }
+  }
+
+  /* ── Connect, or print ──────────────────────────────────────────────────── */
+  .connect {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 44px clamp(32px, 6vw, 96px);
+    padding-top: clamp(44px, 6vw, 88px);
+  }
+  .connect-ai {
+    flex: 1.5 1 340px;
+    min-width: 0;
+  }
+  .connect p {
+    max-width: 52ch;
+    margin: 14px 0 0;
+  }
+  .connect .run {
+    margin: 22px 0 8px;
+    font-weight: 600;
+  }
+  .connect .tap {
+    margin-top: 8px;
+    font-weight: 600;
+  }
+  .paper {
+    display: flex;
+    flex: 1 1 300px;
+    align-items: flex-start;
+    gap: 24px;
+    min-width: 0;
+  }
+  .paper svg {
+    flex: none;
+    width: clamp(96px, 11vw, 150px);
+  }
+  .paper h2 {
+    font-size: 1.75rem;
   }
 </style>
