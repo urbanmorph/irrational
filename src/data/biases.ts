@@ -38,7 +38,7 @@ export interface FamilyMeta {
 export const FAMILIES = {
   "too-much-information": {
     label: "Too much information",
-    blurb: "We filter aggressively, and filter wrong.",
+    blurb: "We filter hard, and we filter wrong.",
     color: "#7cd4ff",
   },
   "not-enough-meaning": {
@@ -48,12 +48,12 @@ export const FAMILIES = {
   },
   "need-to-act-fast": {
     label: "Need to act fast",
-    blurb: "We favour speed, decisiveness, and commitment.",
+    blurb: "We like to be quick and sure.",
     color: "#ff9a85",
   },
   "what-we-remember": {
     label: "What we remember & how we judge what happened",
-    blurb: "Memory edits itself: and we misread our own track record.",
+    blurb: "Our memory changes the story.",
     color: "#cdb5ff",
   },
 } satisfies Record<Family, FamilyMeta>;

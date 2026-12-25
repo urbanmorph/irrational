@@ -53,6 +53,9 @@ const siteSchema = {
 <Layout>
   <script type="application/ld+json" set:html={JSON.stringify(siteSchema)} />
 
+  <!-- With no script, show every example and argument. -->
+  <noscript><style is:inline>.closed.closed { display: block; }</style></noscript>
+
   <section class="wrap hero">
     <h1>Your AI tends to agree with you. Make it argue.</h1>
     <p class="lede">
@@ -63,7 +66,7 @@ const siteSchema = {
 
   {
     cases.map((ex, i) => (
-      <div data-case={ex.id} hidden={i > 0}>
+      <div data-case={ex.id} class:list={{ closed: i > 0 }}>
         <section class="example" aria-label={`Worked example: ${ex.label}`}>
           <div class="said">
             <div class="tabs" role="group" aria-label="Pick an example">
@@ -92,7 +95,7 @@ const siteSchema = {
           </div>
           <div class="argument" aria-live="polite">
             {ex.marks.map((m) => (
-              <div class="why" id={m.id} style={`--hl:${m.color}`} hidden={m.id !== ex.open}>
+              <div class:list={['why', { closed: m.id !== ex.open }]} id={m.id} style={`--hl:${m.color}`}>
                 <h2>{m.name}</h2>
                 <p>{m.why}</p>
                 <p class="ask">
@@ -168,13 +171,18 @@ const siteSchema = {
         or any other AI.
       </p>
       <p id="forge-note" role="status"></p>
+      <!-- Only when the browser blocks the copy: the prompt, ready to copy by hand. -->
+      <textarea id="forge-prompt" rows="6" aria-label="Your prompt" readonly hidden></textarea>
     </div>
   </section>
 
   <section aria-labelledby="groups">
     <div class="wrap groups-head">
       <h2 class="big" id="groups">{BIASES.length} biases, in four groups</h2>
-      <a class="tap" href="/biases">Open the field guide</a>
+      <p>
+        <a class="tap" href="/biases">Open the field guide</a>
+        <a class="tap" href="/sources">See the source for each one</a>
+      </p>
     </div>
     <div class="groups">
       {
@@ -233,7 +241,7 @@ const siteSchema = {
     box.querySelectorAll('[data-tab]').forEach((tab) =>
       tab.addEventListener('click', () => {
         document.querySelectorAll('[data-case]').forEach((other) => {
-          other.hidden = other.dataset.case !== tab.dataset.tab;
+          other.classList.toggle('closed', other.dataset.case !== tab.dataset.tab);
         });
         // Every example has its own row of tabs, so keep focus on the one just used.
         document.querySelector(`[data-case="${tab.dataset.tab}"] [data-tab="${tab.dataset.tab}"]`).focus();
@@ -248,7 +256,7 @@ const siteSchema = {
           const on = m === mark;
           if (on) m.setAttribute('aria-current', 'true');
           else m.removeAttribute('aria-current');
-          document.getElementById(m.hash.slice(1)).hidden = !on;
+          document.getElementById(m.hash.slice(1)).classList.toggle('closed', !on);
         });
         // On a phone the argument sits below the words, so bring it into view.
         const why = document.getElementById(mark.hash.slice(1));
@@ -260,6 +268,7 @@ const siteSchema = {
   // ── Your own decision ──
   const input = document.getElementById('forge-input');
   const note = document.getElementById('forge-note');
+  const byHand = document.getElementById('forge-prompt');
   const langSel = document.getElementById('forge-lang');
 
   // Default the dropdown to the visitor's browser language, if we offer it.
@@ -303,7 +312,7 @@ const siteSchema = {
     ' (biases with evidence from my words, outside view, premortem), SIT WITH THIS, THE RECALIBRATION.' +
     languageLine();
 
-  // Copies the prompt and says what happened. False when there is no decision to copy.
+  // Copies the prompt and says what happened. True when it is on the clipboard.
   const copyPrompt = async (done) => {
     const decision = input.value.trim();
     if (!decision) {
@@ -311,13 +320,19 @@ const siteSchema = {
       input.focus();
       return false;
     }
+    const prompt = buildPrompt(decision);
     try {
-      await navigator.clipboard.writeText(buildPrompt(decision));
+      await navigator.clipboard.writeText(prompt);
+      byHand.hidden = true;
       note.textContent = done;
+      return true;
     } catch {
-      note.textContent = 'Your browser blocked the copy. Allow clipboard access and try again.';
+      note.textContent = 'Your browser blocked the copy. Copy the prompt from this box instead.';
+      byHand.value = prompt;
+      byHand.hidden = false;
+      byHand.select();
+      return false;
     }
-    return true;
   };
 
   document.getElementById('copy-btn').addEventListener('click', () => copyPrompt('Prompt copied. Now paste it into your AI.'));
@@ -331,6 +346,9 @@ const siteSchema = {
 </script>
 
 <style>
+  .closed {
+    display: none;
+  }
   .hero {
     display: flex;
     flex-wrap: wrap;
@@ -571,6 +589,12 @@ const siteSchema = {
     gap: 8px 40px;
     padding-bottom: 28px;
     font-weight: 600;
+  }
+  .groups-head p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    margin: 0;
   }
   .groups {
     display: grid;

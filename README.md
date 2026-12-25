@@ -71,7 +71,7 @@ Tools: `analyze_decision` (the adversarial audit) · `list_biases` · `get_bias`
 
 - **Field guide**: 22 cognitive biases grouped by Buster Benson's four problems the brain solves, each with the question that breaks its spell and a **verified citation**.
 - **The engine**: an MCP server exposing `analyze_decision`, `list_biases`, `get_bias`. `analyze_decision` returns a verdict-first _directive_ your model executes. The discipline is ours; the reasoning is yours.
-- **The web forge**: type a decision; it assembles the adversarial prompt in your browser and hands off to _your_ AI. No model runs here.
+- **The home page**: type a decision; it assembles the adversarial prompt in your browser and hands off to _your_ AI. No model runs here.
 - **Pen-and-paper audit**: the whole method on one [printable page](https://irrational.pages.dev/checklist).
 
 ## Stack

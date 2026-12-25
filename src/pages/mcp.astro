@@ -21,9 +21,9 @@ const json = `{
     <div class="wrap">
       <h1>Let your AI check itself</h1>
       <p class="lede">
-        Irrational is an open, <em>stateless</em> MCP server. It runs no model; it returns the adversarial
-        framework, the 22-bias catalogue, and the procedure as a directive <em>your</em> agent's own model
-        executes. No keys, nothing about you stored.
+        Connect Irrational once, and your AI can check its own advice before it gives it to you. Irrational runs no
+        AI. It sends your AI the rules for arguing, the 22 biases and the steps to follow, and your AI does the
+        thinking. You need no key.
       </p>
     </div>
   </section>
@@ -91,8 +91,10 @@ const json = `{
 
 <style>
   .mcp-body {
-    max-width: 760px;
     padding-bottom: 16px;
+  }
+  .mcp-body > * {
+    max-width: 700px;
   }
   .mcp-body h2 {
     font-family: var(--font-display);
