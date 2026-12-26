@@ -2,28 +2,28 @@
 import Layout from '../layouts/Layout.astro';
 
 const never = [
-  'run an AI model on our servers',
-  'receive, see, or store your decisions',
-  'require an account, a login, or any API key',
-  'set advertising or cross-site tracking cookies',
+  'run an AI on our servers',
+  'store your decision',
+  'ask for an account, a login or a key',
+  'use cookies to track you or show you ads',
 ];
 const how = [
-  'The worked examples are pre-generated at build time, static HTML, no model call.',
-  'When you write your decision on the home page, your browser turns it into a prompt. You paste that into your own AI. It is never sent to us.',
-  'The MCP server returns a directive your agent executes. We run no inference and keep no logs of your input.',
+  'The examples on the home page were written beforehand. No AI runs when you open them.',
+  'When you write your decision on the home page, your browser turns it into a prompt. You paste that into your own AI. On the website, it is never sent to us.',
+  'If you connect your AI, our online MCP server receives your decision so that it can write the reply. We do not keep it. If you do not want to send it to us at all, run Irrational on your own computer with npx.',
 ];
 ---
 
 <Layout
   title="Privacy · Irrational"
-  description="We run no AI model and store nothing. Your decision is audited by your own AI and never touches us."
+  description="We run no AI and never store your decision. Your own AI does the thinking."
 >
   <section class="page-head">
     <div class="wrap">
-      <h1>We run no model.<br />We store nothing.</h1>
+      <h1>We never store your decision.</h1>
       <p class="lede">
-        Most "AI decision coaches" keep your decisions on their servers and email you about them. Irrational is
-        the opposite by design: the audit is done by <em>your</em> AI, and your decision never reaches us.
+        We run no AI either. Your own AI does the thinking, so what you tell it is covered by that company's privacy
+        rules.
       </p>
     </div>
   </section>
@@ -45,11 +45,10 @@ const how = [
 
   <section class="wrap prose">
     <p class="fine">
-      Analytics: we use Cloudflare Web Analytics, which is cookie-free and collects no personal data, only
-      aggregate page counts. For the MCP server we keep only daily totals: how many sessions, which kind of
-      client (for example claude-code) and which tool. Never your input, your client's name, your IP or your
-      User-Agent. The whole site is static and open-source; you can
-      <a href="https://github.com/urbanmorph/irrational" target="_blank" rel="noopener">read every line</a> or
+      We do count visits. Cloudflare Web Analytics gives us page totals, without cookies or personal data. For the
+      MCP server we keep only daily totals: how many sessions, which kind of client (for example claude-code) and
+      which tool. We never keep your input, your client's name, your IP or your User-Agent. You can
+      <a href="https://github.com/urbanmorph/irrational" target="_blank" rel="noopener">read all the code</a> or
       run your own copy.
     </p>
   </section>

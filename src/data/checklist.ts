@@ -62,7 +62,7 @@ export const CHECKLIST: Checklist = {
   evidenceLabel: "Evidence, in my own words:",
   confidenceLabel: "Confidence I can defend:",
   footer: [
-    "irrational.pages.dev: open-source, runs no model, stores nothing",
+    "irrational.pages.dev: open source, runs no AI, never stores your decision",
     "Method: Kahneman's System 1 / 2 · the outside view · the premortem",
   ],
 };
