@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 
 const title = 'About · Irrational';
 const description =
-  'Why Irrational exists: a frontier model already knows the biases; the value is being told no, adversarially, on demand, and inside your other tools.';
+  'Why Irrational exists: your AI already knows the biases, but it tends to agree with you. Irrational makes it argue with your decision instead.';
 
 // Structured data: mirrors the family (mdshare/bharatlas). The org avatar is used here,
 // as the Person image, not as a rendered headshot.
@@ -58,73 +58,72 @@ const aboutSchema = {
 
   <section class="page-head">
     <div class="wrap">
-      <h1>An engine for telling you no.</h1>
+      <h1>We built this to tell you no.</h1>
       <p class="lede">
-        The web is full of bias <em>encyclopaedias</em> you browse and a few <em>practices</em> you'd have to
-        remember to do. Almost nothing takes the decision you're actually facing and adversarially audits it.
-        That's the gap Irrational fills.
+        Many websites explain biases. Very few look at the decision you are about to make and argue with it.
+        Irrational does that.
       </p>
     </div>
   </section>
 
   <section class="wrap prose">
-    <h2>Why not just ask an LLM?</h2>
+    <h2>Why not just ask an AI?</h2>
     <p>
-      A frontier model already knows the 188 biases better than any catalogue. So the value isn't
-      <em>informational</em>; it's behavioural. A plain LLM in conversation is trained to agree and help you
-      execute your framing; it rarely, unprompted, tells you you're rationalising. Irrational's engine has a
-      <strong>fixed adversarial contract</strong> (assume you're biased, refuse to validate, argue the other
-      side) that doesn't drift back to helpfulness. And because it's a tool, it can be invoked
-      <strong>systematically</strong> (an agent auditing its own draft) rather than only when you remember to.
+      Your AI already knows about these biases. The trouble is that it tends to agree with you. You tell it your
+      plan, and it helps you with the plan. It rarely stops to say that you may be fooling yourself.
     </p>
     <p>
-      The evidence backs the stance: research finds current LLMs "passively confirm rather than challenge,
-      reinforcing cognitive bias," and that adversarial questioning is the single most effective debiasing
-      intervention.
+      Researchers have tested this. <a
+        href="https://arxiv.org/abs/2310.13548"
+        target="_blank"
+        rel="noopener">A 2023 study of five AI assistants</a
+      > found that all of them tended to tell people what they wanted to hear.
+    </p>
+    <p>
+      Irrational gives your AI a fixed set of rules. Assume the person is biased. Don't just agree. Argue the other
+      side. You can use it when you have a decision to make. You can also connect it to your AI, so that the AI can
+      check its own advice.
     </p>
 
     <h2>Why I built this</h2>
     <p>
       I'm <a href="https://www.sathyasankaran.com" target="_blank" rel="noopener">Sathya</a>, a director at
-      <a href="https://www.urbanmorph.com" target="_blank" rel="noopener">Urban Morph</a>, an AI-native company
-      building tools to solve for the future of urban living. I kept noticing the same thing: people stop thinking
-      critically the moment an LLM hands them a decision.
+      <a href="https://www.urbanmorph.com" target="_blank" rel="noopener">Urban Morph</a>. We are an AI-native
+      company, and we build tools for the future of urban living. I kept noticing the same thing. When an AI hands
+      people a decision, they stop questioning it.
     </p>
     <p>
-      The behavioural biases that should catch those mistakes mostly live in books and aren't cognitively
-      convenient, and most of us don't even know <em>where</em> or <em>when</em> to apply them. So instead of
-      writing one more thing to read, I put the check in the place those self-reinforcing biases are now most
-      prevalent: <strong>inside the LLM tools themselves</strong>, where the decisions are increasingly made, and
-      where an agreeable model is least likely to push back.
+      Most of what we know about biases is in books. It is hard to remember, and most of us don't know when to use
+      it. I didn't want to write one more thing to read. So I put the check inside the AI tools, because that is
+      where people now make many of their decisions.
     </p>
 
-    <h2>The canon</h2>
+    <h2>The work it is based on</h2>
     <p>
-      Every entry is grounded in the foundational work: Kahneman &amp; Tversky's heuristics-and-biases programme
-      and prospect theory (<em>Thinking, Fast and Slow</em>); Thaler &amp; Sunstein on choice architecture
-      (<em>Nudge</em>); Dan Ariely (<em>Predictably Irrational</em>, this project's namesake); and Cialdini on
-      influence. Every claim is cited on the <a href="/sources">sources</a> page.
+      Irrational is based on the work of Daniel Kahneman and Amos Tversky, who studied how people judge and choose.
+      Kahneman wrote about it in <em>Thinking, Fast and Slow</em>. It also draws on <em>Nudge</em> by Richard Thaler
+      and Cass Sunstein, and on Robert Cialdini's work on influence. The name comes from Dan Ariely's book,
+      <em>Predictably Irrational</em>. The <a href="/sources">sources page</a> has the source for each bias.
     </p>
 
-    <h2>The shape</h2>
+    <h2>How it works</h2>
     <p>
-      Irrational runs <strong>no AI model</strong>. It provides the curated adversarial framework, the
-      <a href="/biases">22-bias catalogue</a>, and a stateless scaffold (delivered as a public field guide and an
-      open <a href="/mcp">MCP</a> tool), and the reasoning is done by whatever model you or your agent already
-      have. No API keys. No stored decisions. Nothing leaves you. That's the <a href="/privacy">privacy</a>
-      story, and the moat: open, composable, and private in a way a closed SaaS can't be.
+      Irrational runs no AI of its own. It gives your AI the rules, <a href="/biases">the 22 biases</a> and the steps
+      to follow. Your AI does the thinking. You can use it on this website, or <a href="/mcp">connect it to your AI</a
+      >. You don't need an account or a key, and <a href="/privacy">we never store your decision</a>.
     </p>
     <p>
-      Open-source: <a href="https://github.com/urbanmorph/irrational" target="_blank" rel="noopener"
-        >fork it on GitHub</a
+      It is free and open source. You can read the code, change it and run your own copy. <a
+        href="https://github.com/urbanmorph/irrational"
+        target="_blank"
+        rel="noopener">See it on GitHub</a
       >.
     </p>
 
     <p class="disclaimer">
-      <strong>Disclaimer.</strong> Irrational is a thinking aid, not professional advice. It is adversarial by design,
-      can be wrong, and does not replace legal, financial, medical, or other expert counsel. The audit is produced by
-      <em>your</em> own AI, whose output is your responsibility. For high-stakes decisions, verify with a qualified
-      professional before you act.
+      <strong>Please note.</strong> Irrational helps you think. It is not professional advice. It is made to argue
+      with you, and it can be wrong. Your own AI writes the answer, and you are responsible for how you use it. For an
+      important legal, money or health decision, speak to a qualified professional before you act.
     </p>
   </section>
 </Layout>
